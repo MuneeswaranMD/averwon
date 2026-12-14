@@ -75,7 +75,7 @@ const ProjectLinks = ({ project }) => (
 const PortfolioSection = ({ isPage = false }) => {
   const [projects, setProjects] = useState(mockProjects);
   const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [playing, setPlaying] = useState(() => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const swiperRef = useRef(null);
 
   useEffect(() => {

@@ -31,7 +31,7 @@ const heading = 'font-poppins text-3xl font-black text-primary sm:text-4xl';
 /** Pick a feature, or let it step through them on its own. */
 function FeatureExplorer() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [paused, setPaused] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const { icon: Icon, title, text } = features[active];
 
   useEffect(() => {

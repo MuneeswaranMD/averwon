@@ -82,17 +82,25 @@ const PageFallback = () => (
   </div>
 );
 
-// Page transition wrapper
-const PageTransition = ({ children }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 16 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -16 }}
-    transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-  >
-    {children}
-  </motion.div>
-);
+// Page transition wrapper.
+// The first page is already on screen (pre-rendered), so it does not fade in.
+let firstPageShown = false;
+
+const PageTransition = ({ children }) => {
+  const [isFirstPage] = useState(() => !firstPageShown);
+  useEffect(() => { firstPageShown = true; }, []);
+
+  return (
+    <motion.div
+      initial={isFirstPage ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 // Inner app (needs useLocation inside Router)
 const AppInner = () => {
@@ -213,19 +221,20 @@ const AppInner = () => {
   );
 };
 
-function App() {
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    // Disabled preloader for fast UX
-  }, []);
+/** The browser and the build-time renderer share this tree, with different routers. */
+export function AppShell({ Router: AppRouter, routerProps }) {
+  const [loading] = useState(false); // Preloader disabled for fast UX
 
   return (
-    <Router>
+    <AppRouter {...routerProps}>
       <AnimatePresence>{loading && <Preloader />}</AnimatePresence>
       <AppInner />
-    </Router>
+    </AppRouter>
   );
+}
+
+function App() {
+  return <AppShell Router={Router} />;
 }
 
 export default App;

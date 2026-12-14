@@ -1,5 +1,27 @@
 import { useEffect } from 'react';
 
+export const SITE_URL = 'https://www.averqon.in';
+
+export const formatTitle = (title) => (title.includes('Averqon') ? title : `${title} | Averqon`);
+
+/** Page JSON-LD, including a BreadcrumbList when breadcrumbs are given. */
+export const buildSchemas = (schema, breadcrumbs) => {
+  const schemas = schema ? [].concat(schema) : [];
+  if (breadcrumbs && breadcrumbs.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((crumb, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: crumb.name,
+        item: crumb.path.startsWith('http') ? crumb.path : `${SITE_URL}${crumb.path}`,
+      })),
+    });
+  }
+  return schemas;
+};
+
 /**
  * useSEO — enhanced hook to set per-page <head> metadata, Open Graph, Twitter cards, and JSON-LD schema.
  *
@@ -25,18 +47,22 @@ const useSEO = ({
   schema,
   breadcrumbs,
 } = {}) => {
+  // At build time effects never run, so hand the values to the pre-renderer.
+  if (import.meta.env.SSR) {
+    globalThis.__SEO__ = { title, description, keywords, canonical, ogType, ogImage, robots, schema, breadcrumbs };
+  }
+
   useEffect(() => {
     // ── Canonical URL fallback ─────────────────────────────────────
-    const siteUrl = 'https://www.averqon.in';
     let fullCanonical = canonical;
     if (!fullCanonical && typeof window !== 'undefined') {
       const cleanPath = window.location.pathname.replace(/\/$/, '') || '/';
-      fullCanonical = `${siteUrl}${cleanPath === '/' ? '' : cleanPath}`;
+      fullCanonical = `${SITE_URL}${cleanPath === '/' ? '' : cleanPath}`;
     }
 
     // ── Title ──────────────────────────────────────────────────────
     if (title) {
-      document.title = title.includes('Averqon') ? title : `${title} | Averqon`;
+      document.title = formatTitle(title);
     }
 
     // ── Helper to upsert a <meta> tag ──────────────────────────────
@@ -91,29 +117,7 @@ const useSEO = ({
 
     // ── JSON-LD Schemas ────────────────────────────────────────────
     const SCRIPT_ID = 'page-jsonld-schema';
-    const schemasToInject = [];
-
-    if (schema) {
-      if (Array.isArray(schema)) {
-        schemasToInject.push(...schema);
-      } else {
-        schemasToInject.push(schema);
-      }
-    }
-
-    // Auto-generate BreadcrumbList schema if breadcrumbs are provided
-    if (breadcrumbs && breadcrumbs.length > 0) {
-      schemasToInject.push({
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbs.map((crumb, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          name: crumb.name,
-          item: crumb.path.startsWith('http') ? crumb.path : `${siteUrl}${crumb.path}`,
-        })),
-      });
-    }
+    const schemasToInject = buildSchemas(schema, breadcrumbs);
 
     if (schemasToInject.length > 0) {
       let scriptEl = document.getElementById(SCRIPT_ID);

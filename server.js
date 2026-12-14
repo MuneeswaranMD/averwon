@@ -3287,7 +3287,9 @@ const start = async () => {
   // --- Corporate Website & SPA Fallback ---
 
 
-  app.use(express.static(path.join(__dirname, 'dist')));
+  // redirect:false keeps /about as /about instead of bouncing to /about/
+  const distDir = path.join(__dirname, 'dist');
+  app.use(express.static(distDir, { redirect: false }));
   
   // Custom SPA Fallback Middleware with SEO & Bot Meta Pre-Injection
   app.use((req, res, next) => {
@@ -3296,7 +3298,14 @@ const start = async () => {
       return next();
     }
 
-    const indexPath = path.join(__dirname, 'dist', 'index.html');
+    // A pre-rendered page already has its own content and meta tags
+    const pagePath = path.join(distDir, req.path, 'index.html');
+    if (pagePath.startsWith(distDir + path.sep) && fs.existsSync(pagePath)) {
+      return res.sendFile(pagePath);
+    }
+
+    const spaPath = path.join(distDir, 'spa.html');
+    const indexPath = fs.existsSync(spaPath) ? spaPath : path.join(distDir, 'index.html');
     if (!fs.existsSync(indexPath)) {
       return next();
     }

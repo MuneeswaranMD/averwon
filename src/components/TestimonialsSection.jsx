@@ -30,7 +30,7 @@ const TestimonialsSection = () => {
   const [failed, setFailed] = useState(false);
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [autoplay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [autoplay] = useState(() => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   useEffect(() => {
     let isMounted = true;

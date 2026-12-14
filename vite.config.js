@@ -24,7 +24,7 @@ const removeStaleServiceWorker = {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), removeStaleServiceWorker],
   esbuild: {
     drop: ['console', 'debugger'],
@@ -33,7 +33,8 @@ export default defineConfig({
     target: 'es2020',
     minify: 'esbuild',
     rollupOptions: {
-      output: {
+      // Chunk splitting is for the browser only, not the build-time renderer
+      output: isSsrBuild ? {} : {
         manualChunks(id) {
           // Core React runtime — tiny, always needed
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/react-router-dom/') || id.includes('node_modules/scheduler/')) {
@@ -93,5 +94,4 @@ export default defineConfig({
       }
     }
   }
-})
-
+}))

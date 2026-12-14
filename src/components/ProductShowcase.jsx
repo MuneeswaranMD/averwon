@@ -6,7 +6,7 @@ import { ArrowUpRight } from 'lucide-react';
 /** A rotating 3D stack of product cards for the Products banner. */
 export default function ProductShowcase({ products }) {
   const [front, setFront] = useState(0);
-  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [paused, setPaused] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   useEffect(() => {
     if (paused) return undefined;
