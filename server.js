@@ -23,6 +23,8 @@ import {
   checkAndDispatchRenewalReminders
 } from './src/utils/renewalEmailService.js';
 import crypto from 'crypto';
+import { initializeApp as initializeFirebaseApp } from 'firebase-admin/app';
+import { getAuth as getFirebaseAuth } from 'firebase-admin/auth';
 import {
   sendFeedbackInviteEmail,
   sendFeedbackReceivedAdminNotification
@@ -33,7 +35,22 @@ import {
 } from './src/utils/productEnquiryEmailService.js';
 import { servicesData, productsData, blogArticlesData } from './src/data/seoData.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'averqon-employee-secret-key';
+// --- Secrets (environment only, never hardcode) ---
+const requireEnv = (name) => {
+  const value = process.env[name];
+  if (!value) {
+    console.error(`❌ Missing required environment variable: ${name}`);
+    process.exit(1);
+  }
+  return value;
+};
+const MONGODB_URI = requireEnv('MONGODB_URI');
+const JWT_SECRET = requireEnv('JWT_SECRET');
+// Sessions live in memory, so a random per-boot secret only logs admins out on restart.
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+if (JWT_SECRET === 'averqon-employee-secret-key') {
+  console.warn('⚠️  JWT_SECRET is the old public default: anyone can forge employee tokens. Set a new one.');
+}
 
 // --- Auth Middleware for Employees ---
 const authenticateEmployee = (req, res, next) => {
@@ -131,12 +148,15 @@ const start = async () => {
   });
 
   // MongoDB Connection
-  const uri = process.env.MONGODB_URI || "mongodb+srv://muneeswaran:Munees270904@admin.9gzsnkj.mongodb.net/?appName=admin";
   try {
-    await mongoose.connect(uri);
+    await mongoose.connect(MONGODB_URI);
     console.log('✅ Connected to MongoDB');
     await seedDatabase();
-    startRenewalScheduler(12);
+    if (process.env.DISABLE_RENEWAL_EMAILS === 'true') {
+      console.log('[RenewalScheduler] Disabled by DISABLE_RENEWAL_EMAILS.');
+    } else {
+      startRenewalScheduler(12);
+    }
   } catch (error) {
     console.error('❌ Connection Error:', error.message);
     process.exit(1);
@@ -144,15 +164,20 @@ const start = async () => {
 
   async function seedDatabase() {
     try {
-      let adminUser = await Models.Manager.findOne({ email: 'admin@averqon.ai' });
-      if (!adminUser) {
+      // First run only: no admin account exists yet.
+      const isFirstRun = (await Models.Manager.countDocuments()) === 0;
+      const adminSeedPassword = process.env.ADMIN_SEED_PASSWORD;
+      if (isFirstRun && !adminSeedPassword) {
+        console.warn('⚠️  No admin account. Set ADMIN_SEED_PASSWORD and restart to create admin@averqon.ai.');
+      }
+      if (isFirstRun && adminSeedPassword) {
         console.log('🧹 Initializing Admin User & Default Core Data...');
-        const hashedPassword = await bcrypt.hash('admin123', 10);
+        const hashedPassword = await bcrypt.hash(adminSeedPassword, 10);
         await Models.Manager.create({
           email: 'admin@averqon.ai',
           password: hashedPassword
         });
-        console.log('🔑 Admin User Created (admin@averqon.ai / admin123)');
+        console.log('🔑 Admin User Created (admin@averqon.ai)');
 
         await Models.Setting.create({ 
           companyName: 'averqon HRMS', 
@@ -162,7 +187,10 @@ const start = async () => {
         });
 
         // Seed Employees
-        const empPassword = await bcrypt.hash('employee123', 10);
+        const empPassword = await bcrypt.hash(
+          process.env.EMPLOYEE_SEED_PASSWORD || crypto.randomBytes(24).toString('hex'),
+          10
+        );
         const defaultContacts = [
           { name: 'Muneeswaran', rel: 'Primary Contact', phone: '+91 8300864083' },
         ];
@@ -588,38 +616,89 @@ const start = async () => {
   };
 
   const sessionOptions = {
-    secret: 'averqon-session-secret',
+    secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
     name: 'adminjs',
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
+      // 'lax' keeps other sites from calling the admin API with a logged-in admin's cookie.
+      sameSite: 'lax'
     }
   };
 
   app.use(session(sessionOptions));
 
-  // --- Google Auth API ---
+  // --- Google Auth API (must stay above the /api/admin guard: it is a login route) ---
+  const firebaseAuth = getFirebaseAuth(initializeFirebaseApp(
+    { projectId: process.env.FIREBASE_PROJECT_ID || 'munees-ed613' },
+    'admin-login'
+  ));
+
   app.post('/api/admin/google-auth', async (req, res) => {
-    const { email } = req.body;
-    console.log('[AUTH] Google login attempt:', email);
+    const { idToken } = req.body || {};
     try {
-      if (!email) return res.status(400).json({ success: false, error: 'Email is required' });
-      const manager = await Models.Manager.findOne({ email: email.toLowerCase() });
+      if (!idToken) return res.status(400).json({ success: false, error: 'Google ID token is required' });
+
+      // Trust only the email inside a verified token, never one sent by the client.
+      let token;
+      try {
+        token = await firebaseAuth.verifyIdToken(idToken);
+      } catch (err) {
+        console.log('[AUTH] Google login rejected:', err.code || err.message);
+        return res.status(401).json({ success: false, error: 'Invalid Google sign-in. Please try again.' });
+      }
+      if (!token.email || !token.email_verified || token.firebase?.sign_in_provider !== 'google.com') {
+        return res.status(401).json({ success: false, error: 'A verified Google account is required.' });
+      }
+
+      const manager = await Models.Manager.findOne({ email: token.email.toLowerCase() });
       if (manager) {
         req.session.adminUser = manager;
-        console.log('[AUTH] Google login successful for:', email);
+        console.log('[AUTH] Google login successful for:', token.email);
         return res.json({ success: true });
       }
-      console.log('[AUTH] Google login denied (email not in manager list):', email);
+      console.log('[AUTH] Google login denied (email not in manager list):', token.email);
       res.status(401).json({ success: false, error: 'Access denied. Account not found in Managers.' });
     } catch (err) {
       console.error('[AUTH] Google Auth Error:', err);
       res.status(500).json({ success: false, error: err.message });
     }
   });
+
+  // --- Every other /api/admin route needs a logged-in admin session ---
+  const requireAdmin = (req, res, next) => {
+    if (req.session?.adminUser) return next();
+    res.status(401).json({ error: 'Unauthorized: admin login required' });
+  };
+  app.use('/api/admin', requireAdmin);
+
+  // --- Chat access: an employee (Bearer token) or a logged-in admin ---
+  // The token is read from the header only, so another site cannot ride on a cookie.
+  const authenticateChat = async (req, res, next) => {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (!token) {
+      if (!req.session?.adminUser) return res.status(401).json({ error: 'Unauthorized: login required' });
+      req.chatUser = { isAdmin: true };
+      return next();
+    }
+    try {
+      const { id } = jwt.verify(token, JWT_SECRET);
+      const employee = await Models.Employee.findById(id);
+      if (!employee) return res.status(401).json({ error: 'Unauthorized: unknown employee' });
+      req.chatUser = { isAdmin: false, name: employee.name };
+      next();
+    } catch {
+      res.status(401).json({ error: 'Unauthorized: Invalid token' });
+    }
+  };
+
+  // Employees see the rooms they belong to, plus open rooms that list nobody.
+  const canUseRoom = (user, room) => user.isAdmin || Boolean(room && (
+    room.participants.includes(user.name) || (!room.participants.length && !room.isPrivate)
+  ));
+  const findRoom = (id) => mongoose.isValidObjectId(id) ? Models.ChatRoom.findById(id) : null;
 
   // --- AdminJS (Enabled by default unless explicitly disabled) ---
   if (process.env.DISABLE_ADMINJS !== 'true') {
@@ -640,7 +719,7 @@ const start = async () => {
         admin,
         {
           authenticate,
-          cookiePassword: 'super-secret-password-32-chars-long', 
+          cookiePassword: SESSION_SECRET,
         },
         null,
         sessionOptions
@@ -718,7 +797,7 @@ const start = async () => {
   };
 
   // Dedicated Cloudinary Image Upload API
-  app.post('/api/upload-image', upload.single('image'), async (req, res) => {
+  app.post('/api/upload-image', requireAdmin, upload.single('image'), async (req, res) => {
     try {
       if (!req.file) return res.status(400).json({ error: 'No image file uploaded' });
       const folder = req.body.folder || 'averqon/general';
@@ -779,7 +858,7 @@ const start = async () => {
     }
   });
 
-  app.post('/api/portfolio-projects', upload.single('imageFile'), async (req, res) => {
+  app.post('/api/portfolio-projects', requireAdmin, upload.single('imageFile'), async (req, res) => {
     try {
       const data = { ...req.body };
       if (req.file) {
@@ -796,7 +875,7 @@ const start = async () => {
     }
   });
 
-  app.put('/api/portfolio-projects/:id', upload.single('imageFile'), async (req, res) => {
+  app.put('/api/portfolio-projects/:id', requireAdmin, upload.single('imageFile'), async (req, res) => {
     try {
       const data = { ...req.body };
       if (req.file) {
@@ -813,7 +892,7 @@ const start = async () => {
     }
   });
 
-  app.delete('/api/portfolio-projects/:id', async (req, res) => {
+  app.delete('/api/portfolio-projects/:id', requireAdmin, async (req, res) => {
     try {
       await Models.PortfolioProject.findByIdAndDelete(req.params.id);
       res.json({ success: true });
@@ -921,6 +1000,9 @@ const start = async () => {
       const { email } = req.query;
       const cleanTicketId = (req.params.ticketId || '').trim();
       const cleanEmail = (email || '').trim();
+      if (!cleanEmail && !req.session?.adminUser) {
+        return res.status(401).json({ success: false, error: 'Email is required to view a ticket.' });
+      }
 
       const query = {
         ticketId: { $regex: `^${cleanTicketId.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')}$`, $options: 'i' }
@@ -938,7 +1020,7 @@ const start = async () => {
   });
 
   // Ticket Update Endpoint (Status, Assignee, Notes, Priority, History)
-  app.put('/api/support/tickets/:ticketId', async (req, res) => {
+  app.put('/api/support/tickets/:ticketId', requireAdmin, async (req, res) => {
     try {
       const ticket = await Models.Ticket.findOne({ ticketId: req.params.ticketId });
       if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
@@ -1027,8 +1109,17 @@ const start = async () => {
 
   app.post('/api/support/tickets/:ticketId/comments', async (req, res) => {
     try {
-      const { senderRole, message, senderName: customSender } = req.body;
+      let { senderRole, message, senderName: customSender, email } = req.body || {};
       const ticket = await Models.Ticket.findOne({ ticketId: req.params.ticketId });
+      if (!req.session?.adminUser) {
+        const given = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        if (!ticket || !given || given !== (ticket.userEmail || '').trim().toLowerCase()) {
+          return res.status(404).json({ error: 'Ticket not found with provided ID and Email.' });
+        }
+        // Never trust a role or name from the public: agent replies email the customer.
+        senderRole = 'Client';
+        customSender = ticket.userName;
+      }
       if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
 
       const senderName = customSender || (senderRole === 'Client' ? ticket.userName : 'Averqon Agent');
@@ -1065,7 +1156,7 @@ const start = async () => {
   });
 
   // Manual Email Dispatch Endpoint
-  app.post('/api/support/tickets/:ticketId/send-email', async (req, res) => {
+  app.post('/api/support/tickets/:ticketId/send-email', requireAdmin, async (req, res) => {
     try {
       const ticket = await Models.Ticket.findOne({ ticketId: req.params.ticketId });
       if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
@@ -3259,9 +3350,14 @@ const start = async () => {
   // ===================== CHAT APIS =====================
 
   // Send Message
-  app.post('/api/chat/message', async (req, res) => {
+  app.post('/api/chat/message', authenticateChat, async (req, res) => {
     try {
-      const { sender, receiver, content, message: bodyMessage, roomId, isGroup, time, timestamp } = req.body;
+      const { receiver, content, message: bodyMessage, roomId, isGroup, time, timestamp } = req.body;
+      // Employees always send as themselves.
+      const sender = req.chatUser.isAdmin ? req.body.sender : req.chatUser.name;
+      if (roomId && !req.chatUser.isAdmin && !canUseRoom(req.chatUser, await findRoom(roomId))) {
+        return res.status(403).json({ error: 'You are not in this chat room' });
+      }
       const messageText = bodyMessage || content;
       if (!sender || !messageText) {
         return res.status(400).json({ error: 'Sender and message are required' });
@@ -3288,8 +3384,11 @@ const start = async () => {
   });
 
   // Get Chat History
-  app.get('/api/chat/history/:roomId', async (req, res) => {
+  app.get('/api/chat/history/:roomId', authenticateChat, async (req, res) => {
     try {
+      if (!req.chatUser.isAdmin && !canUseRoom(req.chatUser, await findRoom(req.params.roomId))) {
+        return res.status(403).json({ error: 'You are not in this chat room' });
+      }
       const messages = await Models.LiveChat.find({ roomId: req.params.roomId })
         .sort({ timestamp: 1 })
         .limit(100);
@@ -3298,8 +3397,12 @@ const start = async () => {
   });
 
   // Get Private Chat History
-  app.get('/api/chat/private/:user1/:user2', async (req, res) => {
+  app.get('/api/chat/private/:user1/:user2', authenticateChat, async (req, res) => {
     try {
+      const { isAdmin, name } = req.chatUser;
+      if (!isAdmin && req.params.user1 !== name && req.params.user2 !== name) {
+        return res.status(403).json({ error: 'Not your conversation' });
+      }
       const messages = await Models.LiveChat.find({
         isGroup: false,
         $or: [
@@ -3312,16 +3415,16 @@ const start = async () => {
   });
 
   // Get Rooms
-  app.get('/api/chat/rooms', async (req, res) => {
+  app.get('/api/chat/rooms', authenticateChat, async (req, res) => {
     try {
       const rooms = await Models.ChatRoom.find().sort({ updatedAt: -1 });
-      res.json(rooms);
+      res.json(rooms.filter(room => canUseRoom(req.chatUser, room)));
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
   });
 
-  app.post('/api/chat/rooms', async (req, res) => {
+  app.post('/api/chat/rooms', requireAdmin, async (req, res) => {
     const { name, participants, isPrivate } = req.body;
     try {
       const room = await Models.ChatRoom.create({ 
@@ -3336,8 +3439,11 @@ const start = async () => {
   });
 
   // Get Recent Chats for a user
-  app.get('/api/chat/recent/:username', async (req, res) => {
+  app.get('/api/chat/recent/:username', authenticateChat, async (req, res) => {
     try {
+      if (!req.chatUser.isAdmin && req.params.username !== req.chatUser.name) {
+        return res.status(403).json({ error: 'Not your conversations' });
+      }
       const messages = await Models.LiveChat.find({
         $or: [{ sender: req.params.username }, { receiver: req.params.username }]
       }).sort({ timestamp: -1 }).limit(50);

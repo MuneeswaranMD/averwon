@@ -1,6 +1,7 @@
 import React from 'react';
+import { Cloud, Code2, Smartphone, Sparkles } from 'lucide-react';
 import useSEO from '../hooks/useSEO';
-import Breadcrumbs from '../components/SEO/Breadcrumbs';
+import PageHero from '../components/Common/PageHero';
 import ServicesSection from '../components/ServicesSection';
 import WhyChooseUs from '../components/WhyChooseUs';
 import FAQSection from '../components/FAQSection';
@@ -54,28 +55,11 @@ const Services = () => {
 
   return (
     <div className="overflow-x-hidden pt-20 bg-white">
-      {/* Breadcrumb Navigation */}
-      <div className="bg-slate-50/80 border-b border-slate-100">
-        <Breadcrumbs items={[{ name: 'Services', path: '/services' }]} />
-      </div>
+      <PageHero icons={[Code2, Cloud, Smartphone, Sparkles]} eyebrow="End-to-End Technical Capabilities" title="Our" highlight="Services">
+        Full-lifecycle digital product development, enterprise automation, and cloud architecture engineered for scale.
+      </PageHero>
 
-      {/* Page Hero Banner */}
-      <div className="bg-gradient-to-b from-blue-50 to-white py-20 text-center px-6">
-        <p className="text-secondary font-bold uppercase tracking-widest text-xs sm:text-sm mb-4">
-          End-to-End Technical Capabilities
-        </p>
-        <h1
-          style={{ fontFamily: 'Poppins, sans-serif' }}
-          className="text-4xl sm:text-5xl md:text-6xl font-black text-primary mb-6"
-        >
-          Our <span className="text-secondary">Services</span>
-        </h1>
-        <p className="text-slate-600 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
-          Full-lifecycle digital product development, enterprise automation, and cloud architecture engineered for scale.
-        </p>
-      </div>
-
-      <ServicesSection />
+      <ServicesSection showProcess />
       <WhyChooseUs />
       <FAQSection />
       <CTASection />

@@ -58,8 +58,8 @@ const Chat = () => {
         fetch(API_ENDPOINTS.CHAT_RECENT(myData.name), { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json())
       ]);
       
-      setRooms(roomsData);
-      setRecentContacts(recentData);
+      setRooms(Array.isArray(roomsData) ? roomsData : []);
+      setRecentContacts(Array.isArray(recentData) ? recentData : []);
     } catch (err) {
       console.error('Chat data error:', err);
     } finally {
@@ -78,7 +78,7 @@ const Chat = () => {
       
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json();
-      setMessages(data);
+      setMessages(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('History error:', err);
     } finally {

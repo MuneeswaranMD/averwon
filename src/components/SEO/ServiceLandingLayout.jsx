@@ -45,7 +45,6 @@ import {
   Calendar
 } from 'lucide-react';
 import useSEO from '../../hooks/useSEO';
-import Breadcrumbs from './Breadcrumbs';
 import QuoteModal from './QuoteModal';
 import { companyInfo, servicesData, productsData } from '../../data/seoData';
 import { trackWhatsAppClick, trackPhoneCall } from '../../utils/analytics';
@@ -129,25 +128,15 @@ export default function ServiceLandingLayout({ serviceKey }) {
     setOpenFaq(openFaq === index ? null : index);
   };
 
-  const breadcrumbItems = [
-    { name: 'Services', path: '/services' },
-    { name: service.heroBadge, path: service.path }
-  ];
-
   return (
     <div className="overflow-x-hidden pt-20 bg-white">
-      {/* Breadcrumb Navigation */}
-      <div className="bg-slate-50/80 border-b border-slate-100">
-        <Breadcrumbs items={breadcrumbItems} />
-      </div>
-
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#071827] via-[#0B2238] to-[#071827] text-white py-20 lg:py-28 px-6">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(0,123,255,0.18),transparent_60%)] pointer-events-none" />
         <div className="container mx-auto max-w-7xl relative z-10">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/15 border border-secondary/30 text-secondary text-xs sm:text-sm font-bold tracking-wide uppercase mb-6">
-              <Sparkles size={14} className="text-secondary" />
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 border border-accent/30 text-accent text-xs sm:text-sm font-bold tracking-wide uppercase mb-6">
+              <Sparkles size={14} className="text-accent" />
               <span>{service.heroBadge}</span>
             </div>
 

@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import FloatingWidgets from './components/Common/FloatingWidgets';
 import Preloader from './components/Common/Preloader';
+import SiteMotion from './components/Common/SiteMotion';
 
 // Website Core Pages — lazy loaded
 const Home = lazy(() => import('./pages/Home'));
@@ -37,6 +38,7 @@ const CustomErpDevelopment = lazy(() => import('./pages/services/CustomErpDevelo
 // Product Landing Pages — lazy loaded
 const Products = lazy(() => import('./pages/Products'));
 const CrackersPos = lazy(() => import('./pages/CrackersPos'));
+const Avora = lazy(() => import('./pages/products/Avora'));
 const RestaurantPos = lazy(() => import('./pages/products/RestaurantPos'));
 const AverqonErp = lazy(() => import('./pages/products/AverqonErp'));
 const BillingSoftware = lazy(() => import('./pages/products/BillingSoftware'));
@@ -107,7 +109,8 @@ const AppInner = () => {
   return (
     <div className="min-h-screen flex flex-col">
       {!hideStandardNav && <Navbar />}
-      <main className="flex-grow">
+      {!hideStandardNav && <SiteMotion />}
+      <main className={`flex-grow ${hideStandardNav ? '' : 'site-main'}`}>
       <Suspense fallback={<PageFallback />}>
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
@@ -145,6 +148,7 @@ const AppInner = () => {
 
             {/* Product Directory & Landing Pages */}
             <Route path="/products" element={<PageTransition><Products /></PageTransition>} />
+            <Route path="/products/avora" element={<PageTransition><Avora /></PageTransition>} />
             <Route path="/products/crackers-pos" element={<PageTransition><CrackersPos /></PageTransition>} />
             <Route path="/products/restaurant-pos" element={<PageTransition><RestaurantPos /></PageTransition>} />
             <Route path="/products/averqon-erp" element={<PageTransition><AverqonErp /></PageTransition>} />

@@ -158,3 +158,147 @@ body {
     padding-right: 1.5rem;
   }
 }
+
+/* ─── Redesign: shared motion and polish ────────────── */
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(30px, -24px) scale(1.1); }
+  66%      { transform: translate(-24px, 18px) scale(0.94); }
+}
+.animate-blob { animation: blob 12s ease-in-out infinite; }
+
+.text-gradient {
+  background: linear-gradient(90deg, var(--color-accent), #7fe0ff, var(--color-accent));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-shift 6s ease infinite;
+}
+
+.hero-grid {
+  opacity: 0.07;
+  background-image:
+    linear-gradient(#fff 1px, transparent 1px),
+    linear-gradient(90deg, #fff 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+::selection { background: var(--color-accent); color: var(--color-dark); }
+
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+/* Cards lift on hover across public pages (forms stay still). */
+.site-main .grid > [class*="rounded-"][class*="border"]:not(form):not(:has(input, textarea, select)) {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+@media (hover: hover) {
+  .site-main .grid > [class*="rounded-"][class*="border"]:not(form):not(:has(input, textarea, select)):hover {
+    transform: translateY(-6px);
+    border-color: rgb(0 194 255 / 0.55);
+    box-shadow: 0 24px 50px -18px rgb(0 51 102 / 0.28);
+  }
+}
+
+/* Light sweep across solid brand buttons. */
+.site-main a.bg-primary, .site-main button.bg-primary {
+  position: relative;
+  overflow: hidden;
+}
+.site-main a.bg-primary::after, .site-main button.bg-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.25) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+.site-main a.bg-primary:hover::after, .site-main button.bg-primary:hover::after {
+  transform: translateX(120%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Motion-blurred light streaks in the home hero */
+@keyframes streak {
+  0%        { transform: translateX(-40vw) scaleX(0.4); opacity: 0; }
+  12%       { opacity: 1; }
+  40%, 100% { transform: translateX(130vw) scaleX(1.4); opacity: 0; }
+}
+.hero-streak {
+  position: absolute;
+  left: 0;
+  width: 18rem;
+  height: 2px;
+  opacity: 0;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--color-accent));
+  filter: blur(1px);
+  animation: streak 5s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+
+/* Our Work carousel: side cards recede behind the centred one */
+.project-carousel .project-card {
+  transition: filter 0.6s ease, box-shadow 0.6s ease;
+  filter: brightness(0.5) saturate(0.7);
+}
+.project-carousel .swiper-slide-active .project-card {
+  filter: none;
+  box-shadow: 0 30px 70px -20px rgb(0 194 255 / 0.45);
+}
+
+.eyebrow {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+/* Card glow that follows the cursor (position set in SiteMotion) */
+.spotlight { position: relative; }
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(0 194 255 / 0.14), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* Tickers */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 32s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* Timeline connector with a travelling highlight */
+.draw-line {
+  background: linear-gradient(90deg, rgb(0 194 255 / 0.2), var(--color-accent), rgb(0 194 255 / 0.2));
+  background-size: 200% 100%;
+  animation: gradient-shift 4s linear infinite;
+}
+
+/* Inner-page banner entrance */
+@keyframes blur-in {
+  from { opacity: 0; transform: translateY(28px); filter: blur(12px); }
+}
+.blur-in { animation: blur-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+
+/* Success Stories autoplay bar */
+@keyframes story-progress {
+  from { transform: scaleX(0); }
+}
+.story-progress { transform-origin: left; animation-name: story-progress; animation-timing-function: linear; }

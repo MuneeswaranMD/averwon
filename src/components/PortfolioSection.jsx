@@ -1,196 +1,245 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ExternalLink, ArrowRight, Github } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Github, Pause, Play } from 'lucide-react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, EffectCoverflow, Keyboard } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/effect-coverflow';
 import { projects as mockProjects } from '../data/mock';
-import { Button } from './ui/button';
 import { API_ENDPOINTS } from '../api-config';
 
-const PortfolioSection = () => {
-  const [projectsList, setProjectsList] = useState([]);
-  const [loading, setLoading] = useState(true);
+const AUTOPLAY_MS = 4500;
+
+const techList = (value) => {
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string') return value.split(',').map((t) => t.trim()).filter(Boolean);
+  return [];
+};
+
+const ProjectImage = ({ project, index, className }) => (
+  project.image ? (
+    <img
+      src={project.image}
+      alt={project.title}
+      loading="lazy"
+      decoding="async"
+      width="800"
+      height="500"
+      className={className}
+      onError={(e) => {
+        e.target.onerror = null;
+        e.target.src = mockProjects[index % mockProjects.length]?.image;
+      }}
+    />
+  ) : (
+    <div className={`flex items-center justify-center bg-primary px-6 text-center text-2xl font-bold text-white ${className}`}>
+      {project.title}
+    </div>
+  )
+);
+
+const ProjectLinks = ({ project }) => (
+  <div className="flex flex-wrap items-center justify-center gap-3">
+    {project.liveUrl ? (
+      <a
+        href={project.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-dark transition-transform hover:-translate-y-0.5"
+      >
+        View live project <ExternalLink size={16} aria-hidden="true" />
+      </a>
+    ) : (
+      <Link
+        to="/contact"
+        className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-dark transition-transform hover:-translate-y-0.5"
+      >
+        Discuss a similar project <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
+    )}
+    {project.githubUrl && (
+      <a
+        href={project.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
+      >
+        <Github size={16} aria-hidden="true" /> Code
+      </a>
+    )}
+  </div>
+);
+
+/** `isPage` is the /projects view: no repeated heading, plus a grid of every project. */
+const PortfolioSection = ({ isPage = false }) => {
+  const [projects, setProjects] = useState(mockProjects);
+  const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const swiperRef = useRef(null);
 
   useEffect(() => {
     fetch(API_ENDPOINTS.PORTFOLIO_PROJECTS)
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setProjectsList(data);
-        } else {
-          setProjectsList(mockProjects);
-        }
-        setLoading(false);
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setProjects(data);
       })
-      .catch(err => {
-        console.warn("Failed to fetch live projects, using fallback:", err);
-        setProjectsList(mockProjects);
-        setLoading(false);
-      });
+      .catch((err) => console.warn('Failed to fetch live projects, using fallback:', err));
   }, []);
 
-  const displayProjects = projectsList.length > 0 ? projectsList : mockProjects;
+  // A looping coverflow needs enough slides to fill both sides.
+  const copies = Math.max(1, Math.ceil(7 / projects.length));
+  const slides = Array.from({ length: copies }, () => projects).flat();
+  const current = projects[active % projects.length];
+
+  const togglePlay = () => {
+    const autoplay = swiperRef.current?.autoplay;
+    if (!autoplay) return;
+    if (playing) autoplay.stop();
+    else autoplay.start();
+    setPlaying(!playing);
+  };
+
+  const control = 'flex h-12 w-12 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-accent hover:bg-accent hover:text-dark';
 
   return (
-    <section id="projects" className="py-24 md:py-32 bg-white relative overflow-hidden">
-      {/* Decorative background blurs */}
-      <div className="absolute top-0 left-0 w-1/3 h-1/3 bg-primary/5 rounded-full blur-[100px] -z-10"></div>
-      <div className="absolute bottom-0 right-0 w-1/3 h-1/3 bg-secondary/5 rounded-full blur-[100px] -z-10"></div>
+    <>
+      <section id="projects" className="relative isolate overflow-hidden bg-dark py-20 lg:py-28">
+        <div className="hero-grid absolute inset-0 -z-10" />
+        <div className="animate-blob absolute -left-32 top-0 -z-10 h-96 w-96 rounded-full bg-primary blur-3xl" />
+        <div className="animate-blob delay-1000 absolute -right-24 bottom-0 -z-10 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
 
-      <div className="container mx-auto px-6 lg:px-24">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="max-w-2xl"
-          >
-            <h4 className="text-secondary font-bold uppercase tracking-widest text-sm mb-4">Our Work</h4>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary mb-6">
-              Engineering <span className="text-secondary">Excellence</span>
+        {!isPage && (
+          <div className="mx-auto mb-12 max-w-2xl px-6 text-center">
+            <p className="mb-3 text-sm font-bold uppercase tracking-widest text-accent">Our Work</p>
+            <h2 className="font-poppins text-4xl font-bold text-white md:text-5xl">
+              Engineering <span className="text-gradient">Excellence</span>
             </h2>
-            <p className="text-lg text-grayText leading-relaxed">
-              Explore our portfolio of cutting-edge digital products, from AI-driven analytics to secure blockchain solutions.
+            <p className="mt-4 text-lg text-slate-300">
+              Digital products we have designed and built. Swipe, drag or use the arrows.
             </p>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-3 px-8 h-14 rounded-full border-2 border-secondary text-secondary font-bold text-sm tracking-wide hover:bg-secondary hover:text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,123,255,0.25)]"
+          </div>
+        )}
+
+        <Swiper
+          key={slides.length}
+          modules={[Autoplay, EffectCoverflow, Keyboard]}
+          effect="coverflow"
+          coverflowEffect={{ rotate: 28, stretch: 0, depth: 180, modifier: 1, slideShadows: false }}
+          centeredSlides
+          loop
+          grabCursor
+          slideToClickedSlide
+          keyboard={{ enabled: true, onlyInViewport: true }}
+          speed={800}
+          autoplay={playing ? { delay: AUTOPLAY_MS, disableOnInteraction: false, pauseOnMouseEnter: true } : false}
+          slidesPerView={1.2}
+          spaceBetween={14}
+          breakpoints={{ 768: { slidesPerView: 1.8 }, 1200: { slidesPerView: 2.4 } }}
+          onSwiper={(swiper) => { swiperRef.current = swiper; }}
+          onSlideChange={(swiper) => setActive(swiper.realIndex)}
+          className="project-carousel !py-6"
+        >
+          {slides.map((project, index) => (
+            <SwiperSlide key={`${project._id || project.id || project.title}-${index}`}>
+              <div className="project-card relative aspect-[16/10] overflow-hidden rounded-3xl border border-white/15 bg-slate-800">
+                <ProjectImage project={project} index={index} className="h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/20 to-transparent" />
+                <p className="absolute inset-x-0 bottom-0 p-5 font-poppins text-lg font-bold text-white sm:text-2xl">
+                  {project.title}
+                </p>
+              </div>
+            </SwiperSlide>
+          ))}
+        </Swiper>
+
+        <div className="mx-auto mt-4 min-h-[12rem] max-w-3xl px-6 text-center" aria-live={playing ? 'off' : 'polite'}>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.title}
+              initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -12, filter: 'blur(8px)' }}
+              transition={{ duration: 0.3 }}
             >
-              View All Projects
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </motion.div>
+              <div className="mb-4 flex flex-wrap justify-center gap-2">
+                {techList(current.technologies).map((tech) => (
+                  <span key={tech} className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-accent">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <p className="mx-auto mb-6 max-w-2xl text-base leading-7 text-slate-300">{current.description}</p>
+              <ProjectLinks project={current} />
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 gap-12 lg:gap-20">
-          {displayProjects.map((project, index) => {
-            const techs = Array.isArray(project.technologies) 
-              ? project.technologies 
-              : (typeof project.technologies === 'string' ? project.technologies.split(',').map(t => t.trim()) : []);
-
-            return (
-              <motion.div
-                key={project._id || project.id || index}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="group cursor-pointer flex flex-col justify-between"
+        <div className="mt-8 flex items-center justify-center gap-4">
+          <button type="button" className={control} onClick={() => swiperRef.current?.slidePrev()} aria-label="Previous project">
+            <ArrowLeft size={19} />
+          </button>
+          <div className="flex items-center gap-2">
+            {projects.map((project, i) => (
+              <button
+                key={project.title}
+                type="button"
+                onClick={() => swiperRef.current?.slideToLoop(i)}
+                aria-label={`Show ${project.title}`}
+                aria-current={i === active % projects.length}
+                className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${i === active % projects.length ? 'w-10 bg-white/25' : 'w-2 bg-white/35 hover:bg-white/60'}`}
               >
-                {/* Project Image Container */}
-                <div className="relative rounded-[3.5rem] overflow-hidden mb-10 aspect-[16/10] shadow-[0_30px_60px_rgba(0,0,0,0.06)] transition-all duration-700 bg-slate-100 flex items-center justify-center">
-                  {project.image ? (
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      loading="lazy"
-                      decoding="async"
-                      width="800"
-                      height="500"
-                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = mockProjects[index % mockProjects.length]?.image || '/src/assets/hero.png';
-                      }}
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-800 text-white font-bold text-3xl">
-                      {project.title}
-                    </div>
-                  )}
-                  
-                  {/* Overlay on hover */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-10">
-                    <div className="flex gap-4 transform translate-y-8 group-hover:translate-y-0 transition-transform duration-500">
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`View live demo of ${project.title}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-primary hover:bg-secondary hover:text-white transition-all shadow-lg"
-                        >
-                          <ExternalLink size={24} aria-hidden="true" />
-                        </a>
-                      )}
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`View GitHub repository for ${project.title}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-primary hover:bg-secondary hover:text-white transition-all shadow-lg"
-                        >
-                          <Github size={24} aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="space-y-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    {techs.length > 0 && (
-                      <div className="flex flex-wrap gap-3 mb-4">
-                        {techs.map((tech, i) => (
-                          <span
-                            key={i}
-                            className="px-5 py-2 rounded-xl bg-slate-50 text-secondary text-xs font-bold uppercase tracking-widest border border-gray-100"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    
-                    <h3 className="text-3xl font-bold text-primary group-hover:text-secondary transition-colors duration-300 tracking-tight mb-3">
-                      {project.title}
-                    </h3>
-                    
-                    <p className="text-grayText leading-relaxed text-xl pb-6 border-b border-gray-100">
-                      {project.description}
-                    </p>
-                  </div>
-
-                  {project.liveUrl ? (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-3 text-secondary font-bold hover:text-blue-700 group/btn text-lg pt-2"
-                    >
-                      Explore Project
-                      <ArrowRight className="w-6 h-6 transform group-hover/btn:translate-x-2 transition-transform duration-300" />
-                    </a>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      className="p-0 h-auto text-secondary font-bold hover:bg-transparent group/btn flex items-center gap-3 text-lg justify-start"
-                    >
-                      Explore Project
-                      <ArrowRight className="w-6 h-6 transform group-hover/btn:translate-x-2 transition-transform duration-300" />
-                    </Button>
-                  )}
-                </div>
-              </motion.div>
-            );
-          })}
+                {i === active % projects.length && <span className="absolute inset-0 rounded-full bg-accent" />}
+              </button>
+            ))}
+          </div>
+          <button type="button" className={control} onClick={() => swiperRef.current?.slideNext()} aria-label="Next project">
+            <ArrowRight size={19} />
+          </button>
+          <button type="button" className={control} onClick={togglePlay} aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}>
+            {playing ? <Pause size={17} /> : <Play size={17} />}
+          </button>
         </div>
-      </div>
-    </section>
+
+        {!isPage && (
+          <div className="mt-10 text-center">
+            <Link to="/projects" className="inline-flex items-center gap-2 font-bold text-accent hover:underline">
+              View all projects <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+      </section>
+
+      {isPage && (
+        <section className="bg-white px-6 py-20">
+          <div className="mx-auto max-w-7xl">
+            <h2 className="mb-12 text-center font-poppins text-3xl font-bold text-primary md:text-4xl">All projects</h2>
+            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((project, index) => (
+                <article key={project._id || project.id || project.title} className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white">
+                  <div className="aspect-[16/10] overflow-hidden">
+                    <ProjectImage project={project} index={index} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="text-xl font-bold text-primary">{project.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{project.description}</p>
+                    <p className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                      {techList(project.technologies).join(' · ')}
+                    </p>
+                    {project.liveUrl && (
+                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">
+                        View live project <ExternalLink size={15} aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
   );
 };
 
 export default PortfolioSection;
-

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 import { CheckCircle2, Users, Award, HeadphonesIcon, Rocket, Code, HeartHandshake } from 'lucide-react';
 import { stats } from '../data/mock';
 
@@ -66,95 +65,51 @@ const WhyChooseUs = () => {
     };
   }, []);
 
-  return (
-    <section
-      ref={sectionRef}
-      id="solutions"
-      className="py-24 md:py-32 bg-slate-50 relative overflow-hidden"
-    >
-      {/* Soft Background Decor */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-secondary/5 rounded-full blur-[120px]"></div>
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent/5 rounded-full blur-[120px]"></div>
-      </div>
+  const benefits = [
+    { title: 'Expert Team', description: 'Engineers who build and look after real business software.', icon: Users },
+    { title: 'Proven Success', description: 'Projects delivered across several tech stacks and industries.', icon: Award },
+    { title: 'Client Centric', description: 'Dedicated support and clear communication at every step.', icon: HeadphonesIcon },
+  ];
 
-      <div className="container mx-auto px-6 lg:px-24 relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h4 className="text-secondary font-bold uppercase tracking-widest text-sm mb-4">Our Track Record</h4>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary mb-6">
-              Why Choose <span className="text-secondary">Averqon</span>
-            </h2>
-            <p className="text-lg text-grayText max-w-2xl mx-auto leading-relaxed">
-              Trusted by startups and enterprises worldwide for exceptional engineering and innovative digital solutions.
-            </p>
-          </motion.div>
+  return (
+    <section ref={sectionRef} id="solutions" className="relative isolate overflow-hidden bg-dark py-20 lg:py-28">
+      <div className="hero-grid absolute inset-0 -z-10" />
+      <div className="animate-blob absolute -right-20 top-0 -z-10 h-96 w-96 rounded-full bg-primary blur-3xl" />
+
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-bold uppercase tracking-widest text-accent">Our Track Record</p>
+          <h2 className="mt-3 font-poppins text-3xl font-bold text-white sm:text-5xl">
+            Why Choose <span className="text-gradient">Averqon</span>
+          </h2>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-24">
+        <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {stats.map((stat, index) => {
-            const IconComponent = iconMap[index] || CheckCircle2;
+            const Icon = iconMap[index] || CheckCircle2;
             return (
-              <motion.div
-                key={stat.id}
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="group p-8 rounded-[2.5rem] bg-white border border-gray-100 hover:border-secondary/30 shadow-[0_10px_30px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] transition-all duration-500"
-              >
-                <div className="flex flex-col items-center text-center">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-secondary to-accent flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 shadow-lg">
-                    <IconComponent className="w-7 h-7 text-white" />
-                  </div>
-                  <div className="text-4xl md:text-5xl font-bold text-primary mb-2">
-                    <Counter target={stat.value} suffix={stat.suffix} isVisible={isVisible} />
-                  </div>
-                  <div className="text-grayText font-medium uppercase tracking-wider text-sm">{stat.label}</div>
+              <div key={stat.id} className="spotlight rounded-3xl border border-white/10 bg-white/5 p-7 text-center">
+                <Icon className="mx-auto h-7 w-7 text-accent" aria-hidden="true" />
+                <div className="mt-4 font-poppins text-4xl font-black text-white md:text-5xl">
+                  <Counter target={stat.value} suffix={stat.suffix} isVisible={isVisible} />
                 </div>
-              </motion.div>
+                <div className="mt-2 text-xs font-bold uppercase tracking-wider text-slate-400">{stat.label}</div>
+              </div>
             );
           })}
         </div>
 
-        {/* Additional Benefits */}
-        <div className="grid md:grid-cols-3 gap-8">
-          {[
-            {
-              title: 'Expert Team',
-              description: 'Our engineers bring decades of collective experience in building high-stakes digital products.',
-              icon: Users
-            },
-            {
-              title: 'Proven Success',
-              description: 'We have successfully delivered complex projects spanning multiple tech stacks and industries.',
-              icon: Award
-            },
-            {
-              title: 'Client Centric',
-              description: 'Your growth is our priority. We provide dedicated support and transparent communication at every step.',
-              icon: HeadphonesIcon
-            }
-          ].map((benefit, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4 + (index * 0.1) }}
-              className="p-8 rounded-3xl bg-white border border-gray-100 hover:border-secondary/20 shadow-sm hover:shadow-md transition-all duration-500 group"
-            >
-              <h3 className="text-xl font-bold text-primary mb-3 group-hover:text-secondary transition-colors">
-                {benefit.title}
-              </h3>
-              <p className="text-grayText leading-relaxed">{benefit.description}</p>
-            </motion.div>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {benefits.map(({ title, description, icon: Icon }) => (
+            <div key={title} className="spotlight flex gap-4 rounded-3xl border border-white/10 bg-white/5 p-7">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-dark">
+                <Icon size={22} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-lg font-bold text-white">{title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-slate-300">{description}</p>
+              </div>
+            </div>
           ))}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React from 'react';
+import { Eye, Lightbulb, Target, Users } from 'lucide-react';
+import PageHero from '../components/Common/PageHero';
 import useSEO from '../hooks/useSEO';
-import Breadcrumbs from '../components/SEO/Breadcrumbs';
 import AboutSection from '../components/AboutSection';
 import WhyChooseUs from '../components/WhyChooseUs';
 import CTASection from '../components/CTASection';
@@ -26,9 +27,9 @@ const About = () => {
 
   return (
     <div className="overflow-x-hidden pt-20">
-      <div className="bg-slate-50/80 border-b border-slate-100">
-        <Breadcrumbs items={[{ name: 'About Us', path: '/about' }]} />
-      </div>
+      <PageHero eyebrow="Who we are" title="The team behind" highlight="Averqon" icons={[Target, Eye, Lightbulb, Users]}>
+        A software company building custom products, retail systems and AI solutions for growing businesses.
+      </PageHero>
       <AboutSection />
       <WhyChooseUs />
       <CTASection />

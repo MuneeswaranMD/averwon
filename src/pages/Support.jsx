@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import PageHero from '../components/Common/PageHero';
 import { 
   PlusCircle, 
   Search, 
@@ -169,7 +170,7 @@ export default function SupportPage() {
       const res = await fetch(API_ENDPOINTS.TICKET_COMMENTS(selectedTicket.ticketId), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ senderRole: 'Client', message: newComment, senderName: selectedTicket.userName })
+        body: JSON.stringify({ senderRole: 'Client', message: newComment, senderName: selectedTicket.userName, email: selectedTicket.userEmail })
       });
       const json = await res.json();
       if (json.success) {
@@ -223,7 +224,7 @@ export default function SupportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] text-[#101A32] font-sans">
+    <div className="min-h-screen bg-[#F6F8FC] text-[#0A192F] font-sans">
 
       {/* ── Toast Notification Banner ── */}
       <AnimatePresence>
@@ -233,7 +234,7 @@ export default function SupportPage() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.95 }}
             className={`fixed bottom-6 right-6 z-50 px-4 py-3.5 rounded-xl shadow-xl border flex items-center gap-3 max-w-md ${
-              toast.type === 'error' ? 'bg-[#101A32] text-red-200 border-red-500/40' : 'bg-[#101A32] text-white border-emerald-500/40'
+              toast.type === 'error' ? 'bg-[#0A192F] text-red-200 border-red-500/40' : 'bg-[#0A192F] text-white border-emerald-500/40'
             }`}
           >
             <div className={`p-1.5 rounded-lg shrink-0 ${toast.type === 'error' ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-[#10B981]'}`}>
@@ -244,46 +245,33 @@ export default function SupportPage() {
         )}
       </AnimatePresence>
 
-      {/* ── Clean Hero Header Section ── */}
-      <section className="bg-[#101A32] text-white pt-28 sm:pt-32 lg:pt-36 pb-12 sm:pb-14 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="max-w-4xl mx-auto text-center space-y-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-white/10 text-blue-200 border border-white/10">
-            <Sparkles className="w-3.5 h-3.5 text-[#2160FF]" /> Enterprise Support Center
-          </span>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white">
-            How Can We Help You Today?
-          </h1>
-          <p className="text-[#64748B] text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
-            Submit a new support ticket or track your existing request in real time with our support engineering team.
-          </p>
-
-          {/* Tab Selector Buttons */}
-          <div className="pt-4 flex justify-center">
-            <div className="bg-[#18233C] p-1 rounded-xl border border-white/10 inline-flex gap-1 shadow-sm">
-              <button
-                onClick={() => setActiveTab('submit')}
-                className={`px-5 py-2 rounded-lg font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all duration-200 ${
-                  activeTab === 'submit' 
-                    ? 'bg-[#2160FF] text-white shadow-sm' 
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <PlusCircle className="w-4 h-4" /> Raise a Ticket
-              </button>
-              <button
-                onClick={() => setActiveTab('track')}
-                className={`px-5 py-2 rounded-lg font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all duration-200 ${
-                  activeTab === 'track' 
-                    ? 'bg-[#2160FF] text-white shadow-sm' 
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <Search className="w-4 h-4" /> Track Status
-              </button>
+      {/* ── Hero with tab switcher ── */}
+      <div className="pt-20">
+        <PageHero
+          eyebrow="Enterprise Support Center"
+          title="How Can We"
+          highlight="Help You Today?"
+          icons={[FileText, Search, CheckCircle2, Sparkles]}
+          actions={(
+            <div className="inline-flex gap-1 rounded-full border border-white/15 bg-white/10 p-1.5 backdrop-blur">
+              {[['submit', 'Raise a Ticket', PlusCircle], ['track', 'Track Status', Search]].map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`relative flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition-colors sm:text-sm ${activeTab === id ? 'text-dark' : 'text-slate-300 hover:text-white'}`}
+                >
+                  {activeTab === id && <motion.span layoutId="support-pill" className="absolute inset-0 rounded-full bg-accent" />}
+                  <Icon className="relative h-4 w-4" aria-hidden="true" />
+                  <span className="relative">{label}</span>
+                </button>
+              ))}
             </div>
-          </div>
-        </div>
-      </section>
+          )}
+        >
+          Submit a new support ticket or track your existing request with our support team.
+        </PageHero>
+      </div>
 
       {/* ── Main Content Body ── */}
       <main className="max-w-4xl mx-auto px-4 py-8 sm:py-12">
@@ -296,11 +284,11 @@ export default function SupportPage() {
                 
                 {/* Form Header */}
                 <div className="flex items-start gap-3.5 pb-6 border-b border-[#E2E8F0]">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100/70 flex items-center justify-center shrink-0 text-[#2160FF]">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100/70 flex items-center justify-center shrink-0 text-[#003366]">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-[#101A32] tracking-tight">
+                    <h2 className="text-xl font-bold text-[#0A192F] tracking-tight">
                       Submit Support Request
                     </h2>
                     <p className="text-sm text-[#64748B] mt-0.5 leading-relaxed">
@@ -315,13 +303,13 @@ export default function SupportPage() {
                     {/* Left Column — Requester Info & Ticket Classification */}
                     <div className="space-y-4">
                       <div className="pb-1 border-b border-slate-100">
-                        <h3 className="text-sm font-semibold text-[#101A32]">1. Requester Information</h3>
+                        <h3 className="text-sm font-semibold text-[#0A192F]">1. Requester Information</h3>
                       </div>
 
                       {/* Full Name */}
                       <div>
-                        <label htmlFor="requester-name" className="block text-xs font-medium text-[#101A32] mb-1.5">
-                          Full Name <span className="text-[#2160FF]">*</span>
+                        <label htmlFor="requester-name" className="block text-xs font-medium text-[#0A192F] mb-1.5">
+                          Full Name <span className="text-[#003366]">*</span>
                         </label>
                         <input 
                           id="requester-name"
@@ -330,14 +318,14 @@ export default function SupportPage() {
                           placeholder="e.g. John Doe" 
                           value={form.userName} 
                           onChange={e => setForm({ ...form, userName: e.target.value })} 
-                          className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#101A32] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all" 
+                          className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#0A192F] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all" 
                         />
                       </div>
 
                       {/* Email Address */}
                       <div>
-                        <label htmlFor="requester-email" className="block text-xs font-medium text-[#101A32] mb-1.5">
-                          Email Address <span className="text-[#2160FF]">*</span>
+                        <label htmlFor="requester-email" className="block text-xs font-medium text-[#0A192F] mb-1.5">
+                          Email Address <span className="text-[#003366]">*</span>
                         </label>
                         <input 
                           id="requester-email"
@@ -346,14 +334,14 @@ export default function SupportPage() {
                           placeholder="name@company.com" 
                           value={form.userEmail} 
                           onChange={e => setForm({ ...form, userEmail: e.target.value })} 
-                          className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#101A32] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all" 
+                          className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#0A192F] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all" 
                         />
                       </div>
 
                       {/* User Role and Contact Phone */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                          <label htmlFor="requester-role" className="block text-xs font-medium text-[#101A32] mb-1.5">
+                          <label htmlFor="requester-role" className="block text-xs font-medium text-[#0A192F] mb-1.5">
                             User Role
                           </label>
                           <input 
@@ -362,11 +350,11 @@ export default function SupportPage() {
                             placeholder="e.g. Client" 
                             value={form.userRole} 
                             onChange={e => setForm({ ...form, userRole: e.target.value })} 
-                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#101A32] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all" 
+                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#0A192F] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all" 
                           />
                         </div>
                         <div>
-                          <label htmlFor="requester-phone" className="block text-xs font-medium text-[#101A32] mb-1.5">
+                          <label htmlFor="requester-phone" className="block text-xs font-medium text-[#0A192F] mb-1.5">
                             Contact Phone
                           </label>
                           <input 
@@ -375,40 +363,40 @@ export default function SupportPage() {
                             placeholder="+91 98765 43210" 
                             value={form.contactNumber} 
                             onChange={e => setForm({ ...form, contactNumber: e.target.value })} 
-                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#101A32] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all" 
+                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#0A192F] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all" 
                           />
                         </div>
                       </div>
 
                       {/* Classification Section Heading */}
                       <div className="pt-2 pb-1 border-b border-slate-100">
-                        <h3 className="text-sm font-semibold text-[#101A32]">2. Ticket Classification</h3>
+                        <h3 className="text-sm font-semibold text-[#0A192F]">2. Ticket Classification</h3>
                       </div>
 
                       {/* Category and Priority */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                          <label htmlFor="ticket-category" className="block text-xs font-medium text-[#101A32] mb-1.5">
-                            Category <span className="text-[#2160FF]">*</span>
+                          <label htmlFor="ticket-category" className="block text-xs font-medium text-[#0A192F] mb-1.5">
+                            Category <span className="text-[#003366]">*</span>
                           </label>
                           <select 
                             id="ticket-category"
                             value={form.category} 
                             onChange={e => setForm({ ...form, category: e.target.value })} 
-                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 text-sm text-[#101A32] outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all cursor-pointer"
+                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 text-sm text-[#0A192F] outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all cursor-pointer"
                           >
                             {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                           </select>
                         </div>
                         <div>
-                          <label htmlFor="ticket-priority" className="block text-xs font-medium text-[#101A32] mb-1.5">
-                            Priority <span className="text-[#2160FF]">*</span>
+                          <label htmlFor="ticket-priority" className="block text-xs font-medium text-[#0A192F] mb-1.5">
+                            Priority <span className="text-[#003366]">*</span>
                           </label>
                           <select 
                             id="ticket-priority"
                             value={form.priority} 
                             onChange={e => setForm({ ...form, priority: e.target.value })} 
-                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 text-sm text-[#101A32] outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all cursor-pointer"
+                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 text-sm text-[#0A192F] outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all cursor-pointer"
                           >
                             {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
                           </select>
@@ -418,27 +406,27 @@ export default function SupportPage() {
                       {/* Department and Ticket Type */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                          <label htmlFor="ticket-department" className="block text-xs font-medium text-[#101A32] mb-1.5">
-                            Department <span className="text-[#2160FF]">*</span>
+                          <label htmlFor="ticket-department" className="block text-xs font-medium text-[#0A192F] mb-1.5">
+                            Department <span className="text-[#003366]">*</span>
                           </label>
                           <select 
                             id="ticket-department"
                             value={form.department} 
                             onChange={e => setForm({ ...form, department: e.target.value })} 
-                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 text-sm text-[#101A32] outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all cursor-pointer"
+                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 text-sm text-[#0A192F] outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all cursor-pointer"
                           >
                             {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
                           </select>
                         </div>
                         <div>
-                          <label htmlFor="ticket-type" className="block text-xs font-medium text-[#101A32] mb-1.5">
-                            Ticket Type <span className="text-[#2160FF]">*</span>
+                          <label htmlFor="ticket-type" className="block text-xs font-medium text-[#0A192F] mb-1.5">
+                            Ticket Type <span className="text-[#003366]">*</span>
                           </label>
                           <select 
                             id="ticket-type"
                             value={form.ticketType} 
                             onChange={e => setForm({ ...form, ticketType: e.target.value })} 
-                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 text-sm text-[#101A32] outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all cursor-pointer"
+                            className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 text-sm text-[#0A192F] outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all cursor-pointer"
                           >
                             {TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                           </select>
@@ -449,13 +437,13 @@ export default function SupportPage() {
                     {/* Right Column — Issue Details, Attachment & SLA */}
                     <div className="space-y-4">
                       <div className="pb-1 border-b border-slate-100">
-                        <h3 className="text-sm font-semibold text-[#101A32]">3. Issue Details &amp; Attachments</h3>
+                        <h3 className="text-sm font-semibold text-[#0A192F]">3. Issue Details &amp; Attachments</h3>
                       </div>
 
                       {/* Title */}
                       <div>
-                        <label htmlFor="ticket-title" className="block text-xs font-medium text-[#101A32] mb-1.5">
-                          Title <span className="text-[#2160FF]">*</span>
+                        <label htmlFor="ticket-title" className="block text-xs font-medium text-[#0A192F] mb-1.5">
+                          Title <span className="text-[#003366]">*</span>
                         </label>
                         <input 
                           id="ticket-title"
@@ -464,14 +452,14 @@ export default function SupportPage() {
                           placeholder="Brief summary of the issue" 
                           value={form.title} 
                           onChange={e => setForm({ ...form, title: e.target.value })} 
-                          className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#101A32] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all" 
+                          className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#0A192F] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all" 
                         />
                       </div>
 
                       {/* Description */}
                       <div>
-                        <label htmlFor="ticket-description" className="block text-xs font-medium text-[#101A32] mb-1.5">
-                          Description <span className="text-[#2160FF]">*</span>
+                        <label htmlFor="ticket-description" className="block text-xs font-medium text-[#0A192F] mb-1.5">
+                          Description <span className="text-[#003366]">*</span>
                         </label>
                         <textarea 
                           id="ticket-description"
@@ -480,13 +468,13 @@ export default function SupportPage() {
                           placeholder="Please describe your issue or question in detail..." 
                           value={form.description} 
                           onChange={e => setForm({ ...form, description: e.target.value })} 
-                          className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 text-sm text-[#101A32] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all leading-relaxed resize-y min-h-[96px]" 
+                          className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 text-sm text-[#0A192F] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all leading-relaxed resize-y min-h-[96px]" 
                         />
                       </div>
 
                       {/* Attachment */}
                       <div>
-                        <label className="block text-xs font-medium text-[#101A32] mb-1.5">
+                        <label className="block text-xs font-medium text-[#0A192F] mb-1.5">
                           Attachment <span className="text-[#64748B] font-normal">(Optional)</span>
                         </label>
                         <input 
@@ -499,20 +487,20 @@ export default function SupportPage() {
                         {!attachment ? (
                           <label 
                             htmlFor="ticket-attachment-upload"
-                            className="flex items-center justify-between w-full h-11 px-3.5 bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-xl hover:bg-slate-100/70 hover:border-[#2160FF] cursor-pointer transition-all group"
+                            className="flex items-center justify-between w-full h-11 px-3.5 bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-xl hover:bg-slate-100/70 hover:border-[#003366] cursor-pointer transition-all group"
                           >
                             <div className="flex items-center gap-2 text-xs text-[#64748B] truncate">
-                              <Paperclip className="w-4 h-4 text-[#64748B] group-hover:text-[#2160FF] transition-colors shrink-0" />
+                              <Paperclip className="w-4 h-4 text-[#64748B] group-hover:text-[#003366] transition-colors shrink-0" />
                               <span className="truncate">Attach file (logs, screenshots, documents)</span>
                             </div>
-                            <span className="text-[11px] font-semibold text-[#2160FF] bg-blue-50 px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-blue-100 transition-colors">
+                            <span className="text-[11px] font-semibold text-[#003366] bg-blue-50 px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-blue-100 transition-colors">
                               Browse
                             </span>
                           </label>
                         ) : (
                           <div className="flex items-center justify-between w-full h-11 px-3.5 bg-blue-50/50 border border-blue-200 rounded-xl">
-                            <div className="flex items-center gap-2 min-w-0 text-xs text-[#101A32]">
-                              <Paperclip className="w-4 h-4 text-[#2160FF] shrink-0" />
+                            <div className="flex items-center gap-2 min-w-0 text-xs text-[#0A192F]">
+                              <Paperclip className="w-4 h-4 text-[#003366] shrink-0" />
                               <span className="font-medium truncate">{attachment.name}</span>
                               <span className="text-[#64748B] text-[11px] shrink-0">
                                 ({(attachment.size / 1024).toFixed(0)} KB)
@@ -538,7 +526,7 @@ export default function SupportPage() {
                         <div className="p-3.5 bg-blue-50/60 border border-blue-100 rounded-xl flex items-start gap-3">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                           <div className="space-y-0.5">
-                            <h4 className="text-xs font-semibold text-[#101A32]">
+                            <h4 className="text-xs font-semibold text-[#0A192F]">
                               Automated Tracking &amp; Priority SLA
                             </h4>
                             <p className="text-[11px] text-[#64748B] leading-relaxed">
@@ -554,12 +542,12 @@ export default function SupportPage() {
                   {/* Form Action Footer */}
                   <div className="pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-xs text-[#64748B] order-2 sm:order-1 text-center sm:text-left">
-                      Fields marked with <span className="text-[#2160FF] font-semibold">*</span> are required
+                      Fields marked with <span className="text-[#003366] font-semibold">*</span> are required
                     </p>
                     <button 
                       type="submit" 
                       disabled={submitting} 
-                      className="w-full sm:w-auto h-11 px-7 rounded-xl font-semibold text-sm text-white bg-[#2160FF] hover:bg-[#1a4ecc] active:bg-[#153eb3] shadow-sm hover:shadow transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed order-1 sm:order-2"
+                      className="w-full sm:w-auto h-11 px-7 rounded-xl font-semibold text-sm text-white bg-[#003366] hover:bg-[#1a4ecc] active:bg-[#153eb3] shadow-sm hover:shadow transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed order-1 sm:order-2"
                     >
                       {submitting ? (
                         <>
@@ -584,11 +572,11 @@ export default function SupportPage() {
             <motion.div key="track" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }} transition={{ duration: 0.2 }}>
               {!selectedTicket ? (
                 <div className="max-w-md mx-auto bg-white rounded-[18px] border border-[#E2E8F0] p-6 sm:p-8 shadow-[0_4px_20px_rgba(16,26,50,0.04)] text-center space-y-6">
-                  <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto text-[#2160FF]">
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto text-[#003366]">
                     <Search className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-[#101A32]">Track Ticket Status</h2>
+                    <h2 className="text-xl font-bold text-[#0A192F]">Track Ticket Status</h2>
                     <p className="text-xs text-[#64748B] mt-1">Enter your Ticket ID & email address to view updates.</p>
                   </div>
 
@@ -600,7 +588,7 @@ export default function SupportPage() {
 
                   <form onSubmit={handleTrackSubmit} className="space-y-4 text-left">
                     <div>
-                      <label htmlFor="track-ticket-id" className="block text-xs font-medium text-[#101A32] mb-1.5">Ticket ID</label>
+                      <label htmlFor="track-ticket-id" className="block text-xs font-medium text-[#0A192F] mb-1.5">Ticket ID</label>
                       <input 
                         id="track-ticket-id"
                         required 
@@ -608,11 +596,11 @@ export default function SupportPage() {
                         placeholder="e.g. TKT-2026-001" 
                         value={trackQuery.ticketId} 
                         onChange={e => setTrackQuery({ ...trackQuery, ticketId: e.target.value })} 
-                        className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 font-mono text-sm text-[#101A32] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all" 
+                        className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 font-mono text-sm text-[#0A192F] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all" 
                       />
                     </div>
                     <div>
-                      <label htmlFor="track-registered-email" className="block text-xs font-medium text-[#101A32] mb-1.5">Registered Email</label>
+                      <label htmlFor="track-registered-email" className="block text-xs font-medium text-[#0A192F] mb-1.5">Registered Email</label>
                       <input 
                         id="track-registered-email"
                         required 
@@ -620,13 +608,13 @@ export default function SupportPage() {
                         placeholder="user@company.com" 
                         value={trackQuery.email} 
                         onChange={e => setTrackQuery({ ...trackQuery, email: e.target.value })} 
-                        className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#101A32] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#2160FF] focus:ring-2 focus:ring-[#2160FF]/15 transition-all" 
+                        className="w-full h-11 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 text-sm text-[#0A192F] placeholder-slate-400 outline-none hover:border-slate-300 focus:bg-white focus:border-[#003366] focus:ring-2 focus:ring-[#003366]/15 transition-all" 
                       />
                     </div>
                     <button 
                       type="submit" 
                       disabled={trackStatus.loading} 
-                      className="w-full h-11 bg-[#2160FF] hover:bg-[#1a4ecc] active:bg-[#153eb3] text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="w-full h-11 bg-[#003366] hover:bg-[#1a4ecc] active:bg-[#153eb3] text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all text-sm flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {trackStatus.loading ? (
                         <>

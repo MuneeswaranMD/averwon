@@ -134,7 +134,8 @@ const navConfig = [
 ];
 
 
-const Sidebar = () => {
+// AdminJS passes isVisible from the top bar's menu button.
+const Sidebar = ({ isVisible }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [openMenus, setOpenMenus] = useState({});
   const [hovered, setHovered] = useState(null);
@@ -196,12 +197,16 @@ const Sidebar = () => {
   };
 
   return (
-    <div style={sidebarStyle}>
+    <div className={`avq-sidebar${isVisible ? ' is-open' : ''}`} style={sidebarStyle}>
       {/* Inject global keyframes & scrollbar hiding */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         .adminjs-sidebar-nav::-webkit-scrollbar { display: none; }
         .adminjs-sidebar-nav { -ms-overflow-style: none; scrollbar-width: none; }
+        @media (max-width: 768px) {
+          .avq-sidebar { position: fixed !important; left: 0; height: 100dvh !important; transform: translateX(-100%); visibility: hidden; transition: transform 0.25s ease, visibility 0.25s; }
+          .avq-sidebar.is-open { transform: none; visibility: visible; }
+        }
       `}</style>
 
       {/* ── Header ──────────────────────────────────────────────────────── */}

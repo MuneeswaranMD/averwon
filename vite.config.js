@@ -1,9 +1,31 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// Dev only: another project served on the same localhost port can leave a
+// service worker behind that keeps answering with stale files. The browser
+// re-checks /sw.js on each visit, so serving this one removes the old worker.
+const removeStaleServiceWorker = {
+  name: 'remove-stale-service-worker',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use('/sw.js', (_req, res) => {
+      res.setHeader('Content-Type', 'application/javascript')
+      res.setHeader('Cache-Control', 'no-store')
+      res.end(`
+        self.addEventListener('install', () => self.skipWaiting())
+        self.addEventListener('activate', (event) => event.waitUntil((async () => {
+          for (const key of await caches.keys()) await caches.delete(key)
+          await self.registration.unregister()
+          for (const client of await self.clients.matchAll({ type: 'window' })) client.navigate(client.url)
+        })()))
+      `)
+    })
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), removeStaleServiceWorker],
   esbuild: {
     drop: ['console', 'debugger'],
   },
@@ -48,6 +70,19 @@ export default defineConfig({
         },
       },
     },
+  },
+  // Always load a single copy of React, and pre-bundle every client dependency
+  // at startup so Vite doesn't re-bundle mid-session (which leaves open tabs
+  // mixing old and new chunks: "Invalid hook call").
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+  },
+  optimizeDeps: {
+    include: [
+      'react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime',
+      'react-router-dom', 'framer-motion', 'lucide-react', 'swiper/react', 'swiper/modules',
+      'chart.js', 'react-chartjs-2', '@emailjs/browser',
+    ],
   },
   server: {
     proxy: {

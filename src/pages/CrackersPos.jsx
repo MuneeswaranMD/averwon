@@ -30,7 +30,6 @@ import {
 } from 'lucide-react';
 import crackersScreenshot from '../assets/crackers-pos-screenshot.png';
 import API_BASE_URL from '../api-config';
-import Breadcrumbs from '../components/SEO/Breadcrumbs';
 
 export default function CrackersPos() {
   useSEO({
@@ -161,18 +160,8 @@ export default function CrackersPos() {
 
   return (
     <div className="bg-[#F8FAFC] text-slate-800 selection:bg-primary/20">
-      {/* Breadcrumbs Navigation */}
-      <div className="pt-20 bg-slate-50/80 border-b border-slate-100">
-        <Breadcrumbs
-          items={[
-            { name: 'Products', path: '/products' },
-            { name: 'Crackers POS', path: '/products/crackers-pos' }
-          ]}
-        />
-      </div>
-
       {/* ── 1. Hero Section ── */}
-      <section className="relative overflow-hidden pt-12 pb-16 lg:pt-16 lg:pb-24 border-b border-slate-200 bg-gradient-to-b from-white via-slate-50 to-[#F8FAFC]">
+      <section className="relative overflow-hidden pt-32 pb-16 lg:pt-36 lg:pb-24 border-b border-slate-200 bg-gradient-to-b from-white via-slate-50 to-[#F8FAFC]">
         {/* Glow ambient background effects */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[850px] h-[350px] bg-primary/8 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-12 right-12 w-64 h-64 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { 
   Globe, 
   Smartphone, 
@@ -95,68 +94,67 @@ const coreServices = [
   }
 ];
 
-export default function ServicesSection() {
-  return (
-    <section id="services" className="py-24 md:py-32 bg-white relative overflow-hidden">
-      {/* Decorative background elements */}
-      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-secondary/5 rounded-full blur-[120px] -z-10" />
-      <div className="absolute bottom-0 left-0 w-1/4 h-1/4 bg-primary/5 rounded-full blur-[100px] -z-10" />
+const process = [
+  { title: 'Discover', text: 'We learn how your business works and agree what success looks like.' },
+  { title: 'Design', text: 'Wireframes and prototypes you can try before any code is written.' },
+  { title: 'Build', text: 'Short cycles with working software to review as it grows.' },
+  { title: 'Launch & support', text: 'We release, monitor and keep improving with you.' },
+];
 
-      <div className="container mx-auto px-6 lg:px-24">
-        {/* Section Header */}
-        <div className="text-center mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h4 className="text-secondary font-bold uppercase tracking-widest text-sm mb-4">What We Offer</h4>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-6 font-poppins">
-              Our <span className="text-secondary">Engineering Services</span>
-            </h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Tailored technology solutions designed to empower your business and drive innovation across every digital touchpoint.
-            </p>
-          </motion.div>
+/** `showProcess` adds the delivery timeline used on the Services page. */
+export default function ServicesSection({ showProcess = false }) {
+  return (
+    <section id="services" className="relative overflow-hidden bg-slate-50 py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">What We Offer</p>
+          <h2 className="mt-3 font-poppins text-3xl font-bold text-primary sm:text-5xl">Our Engineering Services</h2>
+          <p className="mt-4 text-lg text-slate-600">
+            Technology solutions designed to move your business forward at every digital touchpoint.
+          </p>
         </div>
 
-        {/* Services Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {coreServices.map((service, index) => {
-            const IconComponent = service.icon;
+        {/* 11 services plus one wide tile fill every row of four */}
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {coreServices.map(({ id, title, description, link, icon: Icon }, index) => {
+            const feature = index === 0;
             return (
-              <motion.div
-                key={service.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: (index % 4) * 0.08 }}
-                className="group p-8 rounded-[2rem] bg-white border border-slate-100 hover:border-secondary/30 transition-all duration-500 hover:shadow-[0_20px_50px_rgba(0,0,0,0.06)] hover:-translate-y-2 flex flex-col items-start h-full"
+              <Link
+                key={id}
+                to={link}
+                className={`spotlight group flex flex-col rounded-3xl border p-7 ${feature ? 'border-primary bg-primary sm:col-span-2' : 'border-slate-200 bg-white'}`}
               >
-                <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 group-hover:bg-primary transition-all duration-300 shadow-sm border border-slate-100">
-                  <IconComponent className="w-7 h-7 text-secondary group-hover:text-white transition-colors duration-300" />
-                </div>
-                
-                <h3 className="text-xl font-bold font-poppins text-slate-900 mb-3 group-hover:text-primary transition-colors duration-300">
-                  <Link to={service.link}>{service.title}</Link>
-                </h3>
-                
-                <p className="text-sm text-slate-600 leading-relaxed mb-6 flex-grow">
-                  {service.description}
-                </p>
-
-                <Link
-                  to={service.link}
-                  aria-label={`Learn more about ${service.title}`}
-                  className="flex items-center gap-2 text-secondary font-bold group/btn mt-auto text-xs uppercase tracking-wider hover:text-primary transition-colors"
-                >
-                  <span>Explore Service</span>
-                  <ArrowRight className="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform" aria-hidden="true" />
-                </Link>
-              </motion.div>
+                <span className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 ${feature ? 'bg-accent text-dark' : 'bg-light text-primary'}`}>
+                  <Icon className="h-7 w-7" aria-hidden="true" />
+                </span>
+                <h3 className={`mt-6 font-poppins text-xl font-bold ${feature ? 'text-white' : 'text-primary'}`}>{title}</h3>
+                <p className={`mt-3 flex-grow text-sm leading-6 ${feature ? 'text-slate-200' : 'text-slate-600'}`}>{description}</p>
+                <span className={`mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${feature ? 'text-accent' : 'text-primary'}`}>
+                  Explore Service
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-2" aria-hidden="true" />
+                </span>
+              </Link>
             );
           })}
         </div>
+
+        {showProcess && (
+          <div className="mt-24">
+            <h2 className="text-center font-poppins text-3xl font-bold text-primary sm:text-4xl">How we work</h2>
+            <div className="relative mt-12">
+              <div className="draw-line absolute left-0 right-0 top-7 hidden h-0.5 md:block" />
+              <ol className="relative grid gap-8 md:grid-cols-4">
+                {process.map((step, i) => (
+                  <li key={step.title} className="text-center">
+                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-4 border-slate-50 bg-primary font-poppins text-lg font-black text-white">{i + 1}</span>
+                    <h3 className="mt-4 text-lg font-bold text-primary">{step.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{step.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

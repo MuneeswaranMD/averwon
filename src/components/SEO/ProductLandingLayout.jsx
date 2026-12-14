@@ -30,7 +30,6 @@ import {
   ExternalLink
 } from 'lucide-react';
 import useSEO from '../../hooks/useSEO';
-import Breadcrumbs from './Breadcrumbs';
 import QuoteModal from './QuoteModal';
 import { companyInfo, productsData, servicesData } from '../../data/seoData';
 import { trackWhatsAppClick } from '../../utils/analytics';
@@ -123,26 +122,16 @@ export default function ProductLandingLayout({ productKey }) {
     setOpenFaq(openFaq === index ? null : index);
   };
 
-  const breadcrumbItems = [
-    { name: 'Products', path: '/products' },
-    { name: product.h1, path: product.path }
-  ];
-
   return (
     <div className="overflow-x-hidden pt-20 bg-white">
-      {/* Breadcrumbs */}
-      <div className="bg-slate-50/80 border-b border-slate-100">
-        <Breadcrumbs items={breadcrumbItems} />
-      </div>
-
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#071827] via-[#0A2033] to-[#071827] text-white py-20 lg:py-24 px-6">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(0,123,255,0.2),transparent_60%)] pointer-events-none" />
         <div className="container mx-auto max-w-7xl relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/15 border border-secondary/30 text-secondary text-xs sm:text-sm font-bold tracking-wide uppercase mb-6">
-                <Sparkles size={14} className="text-secondary" />
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 border border-accent/30 text-accent text-xs sm:text-sm font-bold tracking-wide uppercase mb-6">
+                <Sparkles size={14} className="text-accent" />
                 <span>{product.heroBadge || product.category}</span>
               </div>
 

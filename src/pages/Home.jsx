@@ -1,6 +1,7 @@
 import React from 'react';
 import useSEO from '../hooks/useSEO';
 import HeroSection from '../components/HeroSection';
+import AvoraSection from '../components/AvoraSection';
 import AboutSection from '../components/AboutSection';
 import ServicesSection from '../components/ServicesSection';
 import WhyChooseUs from '../components/WhyChooseUs';
@@ -31,6 +32,7 @@ const Home = () => {
   return (
     <div className="overflow-x-hidden">
       <HeroSection />
+      <AvoraSection />
       <AboutSection />
       <ServicesSection />
       <WhyChooseUs />

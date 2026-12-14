@@ -1,6 +1,7 @@
 import React from 'react';
+import { Code, HeartHandshake, Rocket, Users } from 'lucide-react';
 import useSEO from '../hooks/useSEO';
-import Breadcrumbs from '../components/SEO/Breadcrumbs';
+import PageHero from '../components/Common/PageHero';
 import CareersSection from '../components/CareersSection';
 import CTASection from '../components/CTASection';
 import { companyInfo } from '../data/seoData';
@@ -26,26 +27,9 @@ export default function Careers() {
 
   return (
     <div className="overflow-x-hidden pt-20 bg-white">
-      {/* Breadcrumb Navigation */}
-      <div className="bg-slate-50/80 border-b border-slate-100">
-        <Breadcrumbs items={[{ name: 'Careers', path: '/careers' }]} />
-      </div>
-
-      {/* Page Hero Banner */}
-      <div className="bg-gradient-to-b from-blue-50/80 via-white to-white py-20 text-center px-6">
-        <span className="text-secondary font-bold uppercase tracking-widest text-xs sm:text-sm block mb-3">
-          Join the Engineering Team
-        </span>
-        <h1
-          style={{ fontFamily: 'Poppins, sans-serif' }}
-          className="text-4xl sm:text-5xl md:text-6xl font-black text-primary mb-6"
-        >
-          Build Software That Moves <span className="text-secondary">Businesses Forward</span>
-        </h1>
-        <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-          We are engineering the future of retail billing, supply chain automation, and enterprise software. Join a team focused on craftsmanship, high agency, and tangible business impact.
-        </p>
-      </div>
+      <PageHero icons={[Code, Rocket, Users, HeartHandshake]} actions={<a href="#openings" className="inline-flex rounded-full bg-accent px-8 py-4 font-bold text-dark transition-transform hover:-translate-y-1">See open positions</a>} eyebrow="Join the Engineering Team" title="Build Software That Moves" highlight="Businesses Forward">
+        We are engineering the future of retail billing, supply chain automation, and enterprise software. Join a team focused on craftsmanship, high agency, and tangible business impact.
+      </PageHero>
 
       <CareersSection />
       <CTASection />

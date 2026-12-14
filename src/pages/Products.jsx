@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ProductShowcase from '../components/ProductShowcase';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import useSEO from '../hooks/useSEO';
@@ -29,7 +30,6 @@ import neoretailCore from '../assets/neoretail_core.png';
 import sentientAnalytics from '../assets/sentient_analytics.png';
 import averlinkLogistics from '../assets/averlink_logistics.png';
 import API_BASE_URL from '../api-config';
-import Breadcrumbs from '../components/SEO/Breadcrumbs';
 
 const products = [
   {
@@ -160,6 +160,13 @@ const products = [
   }
 ];
 
+const groups = {
+  All: null,
+  'Retail & POS': ['crackers-pos', 'billing-software', 'pos-software'],
+  Hospitality: ['restaurant-pos'],
+  'ERP & Operations': ['averqon-erp', 'business-management-software', 'inventory-management'],
+};
+
 export default function Products() {
   useSEO({
     title: 'Software Products & Retail Solutions | Averqon',
@@ -183,6 +190,7 @@ export default function Products() {
   });
 
   const [showQuoteModal, setShowQuoteModal] = useState(false);
+  const [group, setGroup] = useState('All');
   const [selectedProduct, setSelectedProduct] = useState('Crackers POS');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -252,76 +260,168 @@ export default function Products() {
 
   return (
     <div className="bg-[#F8FAFC] text-slate-800 selection:bg-primary/20">
-      {/* Breadcrumb Navigation */}
-      <div className="pt-20 bg-slate-50/80 border-b border-slate-100">
-        <Breadcrumbs items={[{ name: 'Products', path: '/products' }]} />
-      </div>
+      <section className="relative isolate overflow-hidden bg-dark pt-20">
+        <div className="hero-grid absolute inset-0 -z-10" />
+        <div className="animate-blob absolute -left-32 top-0 -z-10 h-96 w-96 rounded-full bg-primary blur-3xl" />
+        <div className="animate-blob delay-1000 absolute -right-24 bottom-0 -z-10 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
 
-      {/* ── 1. Hero Section ── */}
-      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-16 lg:pb-28 border-b border-slate-200/80 bg-gradient-to-b from-white via-slate-50/50 to-[#F8FAFC]">
-        {/* Glow ambient effects */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-10 right-10 w-72 h-72 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="container mx-auto px-6 max-w-7xl relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
-            
-            {/* Category Pill */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-primary text-xs font-bold uppercase tracking-wider mb-6"
-            >
-              <Sparkles size={14} className="text-secondary" />
-              <span>Averqon Business Software Solutions</span>
-            </motion.div>
-
-            {/* Main Headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="font-poppins text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.12]"
-            >
-              Software built to <span className="bg-gradient-to-r from-primary via-blue-600 to-secondary bg-clip-text text-transparent">simplify your business.</span>
-            </motion.h1>
-
-            {/* Supporting Text */}
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="mt-6 text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto"
-            >
-              From lightning-fast festival retail POS counters to full-stack supply chain platforms, Averqon engineers purpose-built business software that eliminates operational friction and accelerates growth.
-            </motion.p>
-
-            {/* Quick Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="mt-8 flex flex-wrap items-center justify-center gap-4"
-            >
-              <a
-                href="#featured-product"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:bg-primary/95 hover:-translate-y-0.5 transition-all"
-              >
-                Explore Featured Products
-                <ArrowRight size={16} />
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-20 pt-10 lg:grid-cols-[1fr_1.05fr] lg:pt-16">
+          <div>
+            <p className="blur-in inline-block rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-accent">
+              Averqon software products
+            </p>
+            <h1 className="blur-in mt-6 font-poppins text-4xl font-black leading-[1.08] text-white sm:text-6xl" style={{ animationDelay: '0.1s' }}>
+              Software built to <span className="text-gradient">simplify your business.</span>
+            </h1>
+            <p className="blur-in mt-6 max-w-xl text-lg leading-8 text-slate-300" style={{ animationDelay: '0.2s' }}>
+              From festival retail counters to supply chain platforms, purpose-built software that removes daily friction.
+            </p>
+            <div className="blur-in mt-9 flex flex-wrap gap-4" style={{ animationDelay: '0.3s' }}>
+              <a href="#catalogue" className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-dark transition-transform hover:-translate-y-0.5">
+                Browse products <ArrowRight size={16} />
               </a>
-              <button
-                type="button"
-                onClick={() => handleOpenModal('General Product Consultation')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-slate-800 border border-slate-200 font-bold text-sm shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer"
-              >
-                <FileText size={16} className="text-primary" />
-                <span>Request Product Consultation</span>
+              <button type="button" onClick={() => handleOpenModal('General Product Consultation')} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white/10">
+                <FileText size={16} /> Request consultation
               </button>
-            </motion.div>
-
+            </div>
           </div>
+          <ProductShowcase products={products} />
+        </div>
+      </section>
+
+      {/* ── Avora spotlight ── */}
+      <section className="bg-white px-6 pt-16">
+        <Link to="/products/avora" className="spotlight group mx-auto flex max-w-7xl flex-col items-center gap-6 rounded-[2rem] border border-slate-200 bg-light p-8 text-center md:flex-row md:text-left">
+          <img src="/avora-logo.png" alt="Avora logo" className="h-20 w-20 rounded-2xl object-cover shadow-lg transition-transform duration-500 group-hover:rotate-6" />
+          <span className="flex-1">
+            <span className="block text-xs font-bold uppercase tracking-widest text-primary">New from Averqon</span>
+            <span className="mt-1 block font-poppins text-2xl font-bold text-primary">Avora: AI-powered billing and business management</span>
+            <span className="mt-1 block text-slate-600">POS billing, stock, purchasing, branches and reports in one place.</span>
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white">
+            Explore Avora <ArrowRight size={16} className="transition-transform group-hover:translate-x-1.5" />
+          </span>
+        </Link>
+      </section>
+
+      {/* ── 3. Software Products Grid ── */}
+      <section id="catalogue" className="scroll-mt-16 bg-white py-20">
+        <div className="container mx-auto px-6 max-w-7xl">
+          
+          <div className="max-w-2xl mb-14">
+            <h2 className="text-xs font-extrabold uppercase tracking-widest text-primary mb-3">
+              Averqon Software Portfolio
+            </h2>
+            <h3 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Purpose-built platforms for modern commerce.
+            </h3>
+            <p className="mt-4 text-base text-slate-600">
+              Each software system is engineered with robust data architecture, high security standards, and clean, intuitive interfaces that your staff can master in minutes.
+            </p>
+          </div>
+
+          <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter products">
+            {Object.keys(groups).map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={group === name}
+                onClick={() => setGroup(name)}
+                className={`relative cursor-pointer rounded-full px-5 py-2.5 text-sm font-bold transition-colors ${group === name ? 'text-white' : 'bg-slate-100 text-primary hover:bg-light'}`}
+              >
+                {group === name && <motion.span layoutId="product-pill" className="absolute inset-0 rounded-full bg-primary" />}
+                <span className="relative">{name}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+            {products.filter((p) => !groups[group] || groups[group].includes(p.id)).map((p) => (
+              <div
+                key={p.id}
+                className="spotlight bg-white rounded-[2rem] border border-slate-200 shadow-sm flex flex-col overflow-hidden group"
+              >
+                {/* Product Card Image Banner */}
+                <div className="relative h-60 sm:h-72 bg-slate-950 overflow-hidden border-b border-slate-100">
+                  <img
+                    src={p.image}
+                    alt={p.name}
+                    className="w-full h-full object-cover object-top opacity-90 group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
+
+                  <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                    <span className="px-3 py-1 rounded-full bg-slate-900/90 text-white text-xs font-bold tracking-wide backdrop-blur-md border border-white/10">
+                      {p.category}
+                    </span>
+                    {p.isFeatured && (
+                      <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold tracking-wide shadow-md">
+                        ★ Featured Product
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Product Content Details */}
+                <div className="p-6 sm:p-8 flex flex-col flex-1 justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-4 mb-2">
+                      <h4 className="font-poppins text-2xl font-bold text-slate-900 group-hover:text-primary transition-colors">
+                        {p.name}
+                      </h4>
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+                        {p.status}
+                      </span>
+                    </div>
+
+                    <p className="text-sm font-semibold text-primary mb-3">
+                      {p.tagline}
+                    </p>
+
+                    <p className="text-slate-600 text-sm leading-relaxed mb-6">
+                      {p.description}
+                    </p>
+
+                    {/* Features list */}
+                    <div className="space-y-2 mb-8 border-t border-slate-100 pt-5">
+                      <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                        Key Capabilities:
+                      </div>
+                      {p.highlights.map((h, i) => (
+                        <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                          <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0 mt-0.5" />
+                          <span>{h}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <Link
+                      to={p.link}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-primary transition-colors"
+                    >
+                      <span>View Details</span>
+                      <ArrowRight size={15} />
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenModal(p.name)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-50 text-primary border border-blue-200/80 font-bold text-xs hover:bg-primary hover:text-white transition-all cursor-pointer"
+                    >
+                      <FileText size={14} />
+                      <span>Request Product Quote</span>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            ))}
+          </div>
+
         </div>
       </section>
 
@@ -450,118 +550,12 @@ export default function Products() {
         </div>
       </section>
 
-      {/* ── 3. Software Products Grid ── */}
-      <section className="py-20 lg:py-28">
-        <div className="container mx-auto px-6 max-w-7xl">
-          
-          <div className="max-w-2xl mb-14">
-            <h2 className="text-xs font-extrabold uppercase tracking-widest text-primary mb-3">
-              Averqon Software Portfolio
-            </h2>
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Purpose-built platforms for modern commerce.
-            </h3>
-            <p className="mt-4 text-base text-slate-600">
-              Each software system is engineered with robust data architecture, high security standards, and clean, intuitive interfaces that your staff can master in minutes.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-            {products.map((p) => (
-              <div
-                key={p.id}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group hover:-translate-y-1"
-              >
-                {/* Product Card Image Banner */}
-                <div className="relative h-60 sm:h-72 bg-slate-950 overflow-hidden border-b border-slate-100">
-                  <img
-                    src={p.image}
-                    alt={p.name}
-                    className="w-full h-full object-cover object-top opacity-90 group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
-
-                  <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                    <span className="px-3 py-1 rounded-full bg-slate-900/90 text-white text-xs font-bold tracking-wide backdrop-blur-md border border-white/10">
-                      {p.category}
-                    </span>
-                    {p.isFeatured && (
-                      <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold tracking-wide shadow-md">
-                        ★ Featured Product
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Product Content Details */}
-                <div className="p-6 sm:p-8 flex flex-col flex-1 justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-4 mb-2">
-                      <h4 className="font-poppins text-2xl font-bold text-slate-900 group-hover:text-primary transition-colors">
-                        {p.name}
-                      </h4>
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
-                        {p.status}
-                      </span>
-                    </div>
-
-                    <p className="text-sm font-semibold text-primary mb-3">
-                      {p.tagline}
-                    </p>
-
-                    <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                      {p.description}
-                    </p>
-
-                    {/* Features list */}
-                    <div className="space-y-2 mb-8 border-t border-slate-100 pt-5">
-                      <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                        Key Capabilities:
-                      </div>
-                      {p.highlights.map((h, i) => (
-                        <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
-                          <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0 mt-0.5" />
-                          <span>{h}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <Link
-                      to={p.link}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-primary transition-colors"
-                    >
-                      <span>View Details</span>
-                      <ArrowRight size={15} />
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => handleOpenModal(p.name)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-50 text-primary border border-blue-200/80 font-bold text-xs hover:bg-primary hover:text-white transition-all cursor-pointer"
-                    >
-                      <FileText size={14} />
-                      <span>Request Product Quote</span>
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
       {/* ── 4. Enterprise Standards & Guarantees ── */}
       <section className="py-16 bg-white border-y border-slate-200">
         <div className="container mx-auto px-6 max-w-7xl">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             
-            <div className="flex items-start gap-4">
+            <div className="spotlight flex items-start gap-4 rounded-3xl border border-slate-200 p-6">
               <div className="w-12 h-12 rounded-2xl bg-blue-50 text-primary flex items-center justify-center flex-shrink-0">
                 <ShieldCheck size={24} />
               </div>
@@ -573,7 +567,7 @@ export default function Products() {
               </div>
             </div>
 
-            <div className="flex items-start gap-4">
+            <div className="spotlight flex items-start gap-4 rounded-3xl border border-slate-200 p-6">
               <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
                 <Printer size={24} />
               </div>
@@ -585,7 +579,7 @@ export default function Products() {
               </div>
             </div>
 
-            <div className="flex items-start gap-4">
+            <div className="spotlight flex items-start gap-4 rounded-3xl border border-slate-200 p-6">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
                 <Zap size={24} />
               </div>
@@ -597,7 +591,7 @@ export default function Products() {
               </div>
             </div>
 
-            <div className="flex items-start gap-4">
+            <div className="spotlight flex items-start gap-4 rounded-3xl border border-slate-200 p-6">
               <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
                 <Clock size={24} />
               </div>

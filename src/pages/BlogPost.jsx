@@ -17,7 +17,6 @@ import {
   Sparkles
 } from 'lucide-react';
 import useSEO from '../hooks/useSEO';
-import Breadcrumbs from '../components/SEO/Breadcrumbs';
 import QuoteModal from '../components/SEO/QuoteModal';
 import { blogArticlesData, companyInfo, productsData, servicesData } from '../data/seoData';
 import { trackWhatsAppClick } from '../utils/analytics';
@@ -249,18 +248,8 @@ export default function BlogPost() {
     return parts.length > 0 ? parts : str;
   };
 
-  const breadcrumbItems = [
-    { name: 'Blog', path: '/blog' },
-    { name: article.title, path: `/blog/${slug}` }
-  ];
-
   return (
     <div className="overflow-x-hidden pt-20 bg-white">
-      {/* Breadcrumb Navigation */}
-      <div className="bg-slate-50/80 border-b border-slate-100">
-        <Breadcrumbs items={breadcrumbItems} />
-      </div>
-
       {/* Article Header */}
       <article className="py-12 lg:py-16 px-6">
         <div className="container mx-auto max-w-4xl">

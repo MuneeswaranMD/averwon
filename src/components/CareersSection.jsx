@@ -18,6 +18,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { API_ENDPOINTS } from '../api-config';
+import Marquee from './Common/Marquee';
 
 // Verified, permanent open roles at Averqon
 const defaultJobOpenings = [
@@ -242,8 +243,8 @@ export default function CareersSection() {
             {culturePerks.map((p, idx) => {
               const Icon = p.icon;
               return (
-                <div key={idx} className="p-7 rounded-3xl bg-slate-50 border border-slate-100 hover:border-secondary/30 hover:bg-white hover:shadow-lg transition-all duration-300">
-                  <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 text-secondary flex items-center justify-center mb-5 shadow-sm">
+                <div key={idx} className="spotlight group p-7 rounded-3xl bg-white border border-slate-200">
+                  <div className="w-14 h-14 rounded-2xl bg-primary text-accent flex items-center justify-center mb-5 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                     <Icon size={22} />
                   </div>
                   <h3 className="font-bold text-base text-slate-900 mb-2">{p.title}</h3>
@@ -254,8 +255,10 @@ export default function CareersSection() {
           </div>
         </div>
 
+        <Marquee items={['React', 'Node.js', 'PostgreSQL', 'TypeScript', 'Docker', 'AWS', 'Figma', 'Tailwind CSS']} className="mb-20 rounded-3xl bg-slate-50" />
+
         {/* Current Job Openings Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6 pt-8 border-t border-slate-100">
+        <div id="openings" className="scroll-mt-32 flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
           <div>
             <span className="text-secondary font-bold uppercase tracking-widest text-xs block mb-2">Active Openings</span>
             <h2 className="text-3xl sm:text-4xl font-bold text-primary font-poppins">Explore Available Positions</h2>
@@ -279,7 +282,7 @@ export default function CareersSection() {
           {jobs.map((job, idx) => (
             <div
               key={job._id || idx}
-              className="p-7 sm:p-8 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-secondary/40 hover:bg-white hover:shadow-xl transition-all duration-300 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+              className="spotlight p-7 sm:p-8 rounded-3xl bg-white border border-slate-200 border-l-4 border-l-primary transition-all duration-300 hover:translate-x-2 hover:border-l-accent hover:shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6"
             >
               <div className="space-y-3 flex-1">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -328,23 +331,25 @@ export default function CareersSection() {
         </div>
 
         {/* 4-Step Hiring Process */}
-        <div className="mt-24 pt-16 border-t border-slate-100">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-secondary font-bold text-xs uppercase tracking-widest block mb-2">Clear Expectations</span>
-            <h2 className="text-3xl sm:text-4xl font-bold font-poppins text-primary">Our 4-Step Hiring Process</h2>
-            <p className="mt-3 text-slate-600 text-sm sm:text-base">
-              Transparent, respectful, and designed to evaluate real-world skills rather than theoretical puzzle tests.
-            </p>
+        <div className="relative isolate mt-24 overflow-hidden rounded-[2.5rem] bg-dark px-6 py-14 sm:px-10">
+          <div className="hero-grid absolute inset-0 -z-10" />
+          <div className="animate-blob absolute -right-16 -top-16 -z-10 h-72 w-72 rounded-full bg-primary blur-3xl" />
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-accent">Clear Expectations</span>
+            <h2 className="font-poppins text-3xl font-bold text-white sm:text-4xl">Our 4-Step Hiring Process</h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {hiringSteps.map((step, idx) => (
-              <div key={idx} className="p-7 rounded-3xl bg-slate-50 border border-slate-100 relative">
-                <div className="text-3xl font-extrabold text-secondary/40 font-poppins mb-3">{step.step}</div>
-                <h3 className="text-base font-bold text-slate-900 mb-2">{step.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{step.desc}</p>
-              </div>
-            ))}
+          <div className="relative">
+            <div className="draw-line absolute left-0 right-0 top-6 hidden h-0.5 lg:block" />
+            <ol className="relative grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+              {hiringSteps.map((step) => (
+                <li key={step.step} className="text-center">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent font-poppins text-sm font-black text-dark ring-8 ring-dark">{step.step}</span>
+                  <h3 className="mt-5 text-base font-bold text-white">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-300">{step.desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
